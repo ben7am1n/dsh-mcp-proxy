@@ -1,0 +1,24 @@
+# The dsh-mcp-proxy bundle patch: one row inserted over whatever layers came
+# before it. A patch replaces the targeted row's whole `config`, so a profile
+# adding servers must restate every key it wants to keep.
+#
+# `servers` ships empty: every MCP server command is trusted executable code
+# running OUTSIDE the agent sandbox, so no package may enable one on a user's
+# behalf. The shipped harness makes the same choice for dsh-mcp-client.
+#
+# This row does NOT disable dsh-mcp-client. Running both is a supported
+# combination — promote the few servers whose tools you want natively visible
+# to dsh-mcp-client rows, and leave the long tail behind this proxy.
+
+- insert:
+    - id: mcp-proxy
+      name: dsh-mcp-proxy
+      config:
+        servers: []
+        cachePath: !!js dshHomePath('mcp-proxy/catalog.json')
+        catalogTtlMs: 86400000
+        idleDisconnectMs: 300000
+        connectTimeoutMs: 30000
+        callTimeoutMs: 60000
+        discoverLimitDefault: 15
+        discoverLimitMax: 50
